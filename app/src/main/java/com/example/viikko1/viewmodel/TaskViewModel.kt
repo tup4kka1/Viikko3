@@ -15,7 +15,16 @@ class TaskViewModel : ViewModel() {
         _tasks = taskList
     }
 
-    fun addTask(task: Task) {
+    fun addTask(title: String) {
+        val newId = (_tasks.maxOfOrNull { it.id } ?: 0) + 1
+        val task = Task(
+            id = newId,
+            title = title,
+            description = "",
+            priority = 0,
+            dueDate = "",
+            done = false
+        )
         _tasks = addTask(_tasks, task)
     }
 
@@ -27,11 +36,14 @@ class TaskViewModel : ViewModel() {
         _tasks = removeTask(_tasks, id)
     }
 
-    fun filterByDone(done: Boolean) {
-        _tasks = filterByDone(_tasks, done)
-    }
-
     fun sortByDueDate() {
         _tasks = sortByDueDate(_tasks)
     }
+
+    fun updateTask(updatedTask: Task) {
+        _tasks = _tasks.map { task ->
+            if (task.id == updatedTask.id) updatedTask else task
+        }
+    }
+
 }

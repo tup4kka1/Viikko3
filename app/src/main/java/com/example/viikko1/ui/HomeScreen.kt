@@ -1,5 +1,6 @@
 package com.example.viikko1.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +15,7 @@ import com.example.viikko1.viewmodel.TaskViewModel
 @Composable
 fun HomeScreen(taskViewModel: TaskViewModel = viewModel()) {
 
+    var selectedTask by remember { mutableStateOf<Task?>(null) }
     val tasks = taskViewModel.tasks
         var newTitle by remember { mutableStateOf("") }
     var showDoneOnly by remember { mutableStateOf(false) }
@@ -58,25 +60,15 @@ fun HomeScreen(taskViewModel: TaskViewModel = viewModel()) {
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Button(
-                onClick = {
-                    if (newTitle.isNotBlank()) {
-                        taskViewModel.addTask(
-                            Task(
-                                id = tasks.maxOf { it.id } + 1,
-                                title = newTitle,
-                                description = "",
-                                priority = 0,
-                                dueDate = "",
-                                done = false
-                            )
-                        )
-                        newTitle = ""
-                    }
+            Button(onClick = {
+                if (newTitle.isNotBlank()) {
+                    taskViewModel.addTask(newTitle)
+                    newTitle = ""
                 }
-            ) {
+            }) {
                 Text("Add")
             }
+
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -85,21 +77,51 @@ fun HomeScreen(taskViewModel: TaskViewModel = viewModel()) {
             items(visibleTasks) { task ->
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
+                    .fillMaxWidth()
+                    .clickable { selectedTask = task }
+                    .padding(vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row {
-                        Checkbox(checked = task.done, onCheckedChange = { taskViewModel.toggleDone(task.id) })
+                        Checkbox(
+                            checked = task.done,
+                            onCheckedChange = { taskViewModel.toggleDone(task.id) }
+                        )
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        Text(task.title)
+                        Column {
+                            Text(
+                                text = task.title,
+                            )
+                            Text(
+                                text = task.description,
+                            )
+                        }
+
                     }
 
-                    Button(onClick = { taskViewModel.removeTask(task.id) }) { Text("Del") }
+                    Button(
+                        onClick = { taskViewModel.removeTask(task.id) }
+                    ) {
+                        Text("Del")
+                    }
                 }
             }
+        }
+        if (selectedTask != null) {
+            DetailDialog(
+                task = selectedTask!!,
+                onDismiss = { selectedTask = null },
+                onSave = {
+                    taskViewModel.updateTask(it)
+                    selectedTask = null
+                },
+                onDelete = {
+                    taskViewModel.removeTask(it.id)
+                    selectedTask = null
+                }
+            )
         }
     }
 }
