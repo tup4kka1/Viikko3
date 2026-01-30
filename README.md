@@ -7,6 +7,7 @@ FEATURET:
 - Taskin poistaminen
 - Taskien suodatus (vain tehdyt)
 - Taskien sorttaus due daten mukaan
+- -Taskin muokkaus ja poisto DetailDialogissa
   
 Rakenne
 - UI (Compose-näkymät)
